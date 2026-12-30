@@ -9,3 +9,5 @@ function writeFloor(){
 function main(){
     writeFloor();
 }
+
+main();
