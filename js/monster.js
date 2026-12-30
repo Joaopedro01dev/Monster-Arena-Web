@@ -1,7 +1,7 @@
 class Creature {
     constructor(name, totalLife){
         this.name = name;
-        this.life = totalLife;
+        this.totalLife = totalLife;
         this.currLife = totalLife;
         this.attacks = new Map();
         this.defense = false;
@@ -28,7 +28,7 @@ class Creature {
     takeDamage(damage){
         let newDamage = this.isDefending() ? Math.floor(damage/2) : damage;
         let life = this.currLife - newDamage;
-        this.currLife = life <= 0 ? 0 : life;
+        this.currLife = Math.max(0, life);
 
         return newDamage;
     }
