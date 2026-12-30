@@ -20,12 +20,39 @@ class Creature {
         if(!this.isAlive() || !this.attacks.has(attackName)) return;
 
         this.defense = false;
-        target.takeDamage(this.attacks.get(attackName));
+        let newDamage = target.takeDamage(this.attacks.get(attackName));
+
+        return newDamage;
     }
 
     takeDamage(damage){
         let newDamage = this.isDefending() ? Math.floor(damage/2) : damage;
         let life = this.currLife - newDamage;
         this.currLife = life <= 0 ? 0 : life;
+
+        return newDamage;
+    }
+}
+
+class Monster extends Creature {
+    constructor(name, totalLife, chanceToDefend){
+        super(name, totalLife);
+        this.chanceToDefend = chanceToDefend;
+    }
+
+    decision(target){
+        const chance = Math.random();
+        if(chance < this.chanceToDefend){
+            this.defend();
+
+            return {type: "defense"};
+        }
+        else{
+            const keys = Array.from(this.attacks.keys());
+            const chosenAttack = keys[Math.floor(Math.random() * keys.length)];
+            const finalDamage = this.attack(chosenAttack, target);
+
+            return {type: "attack", attackName: chosenAttack, damage: finalDamage};
+        }
     }
 }
