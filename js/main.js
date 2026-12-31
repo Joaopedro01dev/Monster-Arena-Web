@@ -1,16 +1,16 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+
 const PIXELS = 32;
-
-
 const optionsMenu = ["Attack", "Defense", "Heal"];
+const textSize = [32, 24, 24];
+const hero = new Hero("Joao", 100);
+const monster = new Monster("Golem", 60, 0.3);
+
 let options = optionsMenu;
 let actions;
 let control = "actions";
 let selected = 0;
-
-const hero = new Hero("Joao", 100);
-const monster = new Monster("Golem", 60, 0.3);
 
 hero.addAttack("Golpe de espada", 20);
 hero.addAttack("Cabeçada", 20);
@@ -28,7 +28,6 @@ document.addEventListener("keydown", (event) => {
     }
     if(event.key === "Enter"){
         event.preventDefault();
-
 
         if(control === "end"){
 
@@ -48,7 +47,6 @@ document.addEventListener("keydown", (event) => {
             else if(actions === "Heal"){
                 checkStatus({type: "heal"});
             }
-
         }
         else if(control === "attacks"){
             control = "actions";
@@ -62,7 +60,6 @@ document.addEventListener("keydown", (event) => {
 
 function checkStatus(choice){
     let result = aRound(hero, monster, choice);
-
     if(result.status === "victory" || result.status === "defeat") control = "end";
 }
 
@@ -84,6 +81,7 @@ function drawSelectionBox(selected, options){
     for(let i = 0; i < options.length; i++){
         const yTextBox = yBox + (i * 48);
 
+        ctx.font = `${textSize[i]}px monospace`;
         if(selected === i){
             ctx.fillText(">", PIXELS * 2, yTextBox);
         }
@@ -122,6 +120,14 @@ function drawCreature(x ,y, creature, color){
     ctx.fillText(creature.name, x, y-40);
 }
 
+function update(){
+    for(let i = 0; i < options.length; i++){
+        const target = i == selected ? 32 : 24;
+
+        textSize[i] += (target - textSize[i]) * 0.2;
+    }
+}
+
 function draw(selected, options){
     drawFloor();
     drawCreature(160, 352, hero, "#3b6fb6");
@@ -130,6 +136,7 @@ function draw(selected, options){
 }
 
 function loop(){
+    update();
     draw(selected, options);
     requestAnimationFrame(loop);
 }
