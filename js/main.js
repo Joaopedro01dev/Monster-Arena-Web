@@ -98,7 +98,15 @@ function nextMessage(){
     messages.shift();
 
     if(!messages.length){
-        if(!hero.isAlive() || !monster.isAlive()){
+        if(!hero.isAlive()){
+            control = "end";
+        }
+        else if(!monster.isAlive() && monsters.length > 1){
+            monsters.shift();
+            monster = monsters[0];
+            messages.push(`Um ${monster.name} apareceu!`);
+        }
+        else if(!monster.isAlive()){
             control = "end";
         }
         else{
@@ -245,7 +253,7 @@ function describeAction(name, action){
         return `${name} usou ${action.attackName} e causou ${action.damage} de dano!`;
     }
     else if(action.type === "defense"){
-        return `${name} se defendeu!`;
+        return `${name} se prepara para o próximo golpe!`;
     }
     else if(action.type === "heal"){
         return `${name} recuperou ${action.healingPoints} de vida!`;
