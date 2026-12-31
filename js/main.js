@@ -6,10 +6,11 @@ const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [32, 24, 24];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
+const HERO_ATTACKS = [["Golpe de espada", 20], ["Cabeçada", 20], ["Tiro de 38", 20]];
 
 let options = optionsMenu;
 let actions;
-let control = "actions";
+let control = "round";
 let selected = 0;
 let messages = [];
 let begin;
@@ -17,9 +18,9 @@ let boxY = 816;
 let messageY = 816;
 let message = "";
 
-let monsters = createMonsters();
-let monster = monsters[0];
-let hero = createHero("João", 100, [["Golpe de espada", 20], ["Cabeçada", 20], ["Tiro de 38", 20]]);
+let monsters;
+let monster;
+let hero;
 
 document.addEventListener("keydown", (event) => {
     if(event.key === "ArrowUp" && isMenuOpen()){
@@ -34,7 +35,7 @@ document.addEventListener("keydown", (event) => {
         event.preventDefault();
 
         if(control === "end"){
-            console.log("Fim de jogo");
+            restart();
         }
         else if(control === "actions"){
             actions = options[selected];
@@ -61,6 +62,19 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
+
+function startGame(){
+    monsters = createMonsters();
+    monster = monsters[0];
+    hero = createHero("João", 100, HERO_ATTACKS);
+    
+    options = optionsMenu;
+    control = "round";
+    selected = 0;
+    messages = [];
+    begin = Date.now();
+    messages.push(`Um ${monster.name} apareceu!`);
+}
 
 function createHero(name, totalLife, attacks){
     const hero = new Hero(name, totalLife);
@@ -238,7 +252,7 @@ function update(){
         message = messages[0];
     }
     else if(control === "end"){
-        message = "Fim de jogo";
+        message = "Fim de jogo! Aperte Enter para jogar de novo!";
     }
 }
 
@@ -309,6 +323,7 @@ function aRound(hero, monster, choice){
 }
 
 function main(){
+    startGame();
     loop();
 }
 
