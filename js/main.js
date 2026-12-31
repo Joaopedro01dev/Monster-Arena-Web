@@ -2,8 +2,20 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const PIXELS = 32;
 
+
+const optionsMenu = ["Attack", "Defense", "Heal"];
+let options = optionsMenu;
+let actions;
+let control = "actions";
 let selected = 0;
-const options = ["Attack", "Defense", "Heal"];
+
+const hero = new Hero("Joao", 100);
+const monster = new Monster("Golem", 60, 0.5);
+
+hero.addAttack("Golpe de espada", 20);
+hero.addAttack("Cabeçada", 20);
+hero.addAttack("Tiro de 38", 20);
+monster.addAttack("Murro", 40);
 
 document.addEventListener("keydown", (event) => {
     if(event.key === "ArrowUp"){
@@ -16,6 +28,30 @@ document.addEventListener("keydown", (event) => {
     }
     if(event.key === "Enter"){
         event.preventDefault();
+
+        if(control === "actions"){
+            actions = options[selected];
+
+            if(actions === "Attack"){
+                control = "attacks";
+                selected = 0;
+
+                options = Array.from(hero.attacks.keys());
+            }
+            else if(actions === "Defense"){
+                console.log(aRound(hero, monster, {type: "defense"}));
+            }
+            else if(actions === "Heal"){
+                console.log(aRound(hero, monster, {type: "heal"}));
+            }
+
+        }
+        else if(control === "attacks"){
+            console.log(aRound(hero, monster, {type: "attack", attackName: options[selected]}));
+            control = "actions";
+            selected = 0;
+            options = optionsMenu;
+        }
     }
 
     draw(selected, options);
