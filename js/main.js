@@ -1,7 +1,7 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-function writeFloor(){
+function drawingFloor(){
     ctx.fillStyle = "lightgreen";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
@@ -40,7 +40,7 @@ function aRound(hero, monster, choice){
 }
 
 function main(){
-    writeFloor();
+    drawingFloor();
 }
 
 main();
