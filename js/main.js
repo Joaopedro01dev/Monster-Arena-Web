@@ -29,7 +29,11 @@ document.addEventListener("keydown", (event) => {
     if(event.key === "Enter"){
         event.preventDefault();
 
-        if(control === "actions"){
+
+        if(control === "end"){
+
+        }
+        else if(control === "actions"){
             actions = options[selected];
 
             if(actions === "Attack"){
@@ -39,16 +43,17 @@ document.addEventListener("keydown", (event) => {
                 options = Array.from(hero.attacks.keys());
             }
             else if(actions === "Defense"){
-                console.log(aRound(hero, monster, {type: "defense"}));
+                checkStatus({type: "defense"});
             }
             else if(actions === "Heal"){
-                console.log(aRound(hero, monster, {type: "heal"}));
+                checkStatus({type: "heal"});
             }
 
         }
         else if(control === "attacks"){
-            console.log(aRound(hero, monster, {type: "attack", attackName: options[selected]}));
             control = "actions";
+
+            checkStatus({type: "attack", attackName: options[selected]});
             selected = 0;
             options = optionsMenu;
         }
@@ -56,6 +61,12 @@ document.addEventListener("keydown", (event) => {
 
     draw(selected, options);
 });
+
+function checkStatus(choice){
+    let result = aRound(hero, monster, choice);
+
+    if(result.status === "victory" || result.status === "defeat") control = "end";
+}
 
 function drawFloor(){
     ctx.fillStyle = "lightgreen";
