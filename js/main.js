@@ -23,6 +23,11 @@ let monster;
 let hero;
 
 document.addEventListener("keydown", (event) => {
+    if(event.key === "Escape" && control === "attacks"){
+        control = "actions";
+        selected = 0;
+        options = optionsMenu;
+    }
     if(event.key === "ArrowUp" && isMenuOpen()){
         event.preventDefault();
         selected = (selected - 1 + options.length) % options.length;
@@ -35,7 +40,7 @@ document.addEventListener("keydown", (event) => {
         event.preventDefault();
 
         if(control === "end"){
-            restart();
+            startGame();
         }
         else if(control === "actions"){
             actions = options[selected];
