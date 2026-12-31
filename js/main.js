@@ -6,11 +6,14 @@ const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [32, 24, 24];
 const hero = new Hero("Joao", 100);
 const monster = new Monster("Golem", 60, 0.3);
+const TEXT_TIME = 2000;
 
 let options = optionsMenu;
 let actions;
 let control = "actions";
 let selected = 0;
+let messages = [];
+let begin;
 
 hero.addAttack("Golpe de espada", 20);
 hero.addAttack("Cabeçada", 20);
@@ -18,11 +21,11 @@ hero.addAttack("Tiro de 38", 20);
 monster.addAttack("Murro", 40);
 
 document.addEventListener("keydown", (event) => {
-    if(event.key === "ArrowUp"){
+    if(event.key === "ArrowUp" && isMenuOpen()){
         event.preventDefault();
         selected = (selected - 1 + options.length) % options.length;
     }
-    if(event.key === "ArrowDown"){
+    if(event.key === "ArrowDown" && isMenuOpen()){
         event.preventDefault();
         selected = (selected + 1) % options.length;
     }
@@ -30,7 +33,7 @@ document.addEventListener("keydown", (event) => {
         event.preventDefault();
 
         if(control === "end"){
-
+            console.log("Fim de jogo");
         }
         else if(control === "actions"){
             actions = options[selected];
@@ -58,9 +61,29 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
+function isMenuOpen(){
+    return (control === "actions" || control === "attacks");
+}
+
+function nextMessage(){
+    messages.shift();
+
+    if(!messages.length){
+        if(!hero.isAlive() || !monster.isAlive()){
+            control = "end";
+        }
+        else{
+            control = "actions";
+        }
+    }
+
+    begin = Date.now();
+}
+
 function checkStatus(choice){
-    let result = aRound(hero, monster, choice);
-    if(result.status === "victory" || result.status === "defeat") control = "end";
+    aRound(hero, monster, choice);
+    begin = Date.now();
+    control = "round";
 }
 
 function drawFloor(){
@@ -69,23 +92,31 @@ function drawFloor(){
 }
 
 function drawSelectionBox(selected, options){
-    ctx.fillStyle = "salmon";
+    ctx.fillStyle = "#f8f0dc";
     ctx.fillRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
-    ctx.strokeStyle = "brown";
+    ctx.strokeStyle = "#2f3e5c";
     ctx.lineWidth = 10;
     ctx.strokeRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
 
     const yBox = 632;
-    ctx.fillStyle = "#1f1f2e";
     ctx.font = "24px monospace";
-    for(let i = 0; i < options.length; i++){
-        const yTextBox = yBox + (i * 48);
+    ctx.fillStyle = "#1f1f2e";
+    if(control === "round"){
+        ctx.fillText(messages[0], PIXELS * 3, yBox);
+    }
+    else if(control === "end"){
+        ctx.fillText("Fim de jogo", PIXELS * 3, yBox);
+    }
+    else if(control === "actions" || control === "attacks"){
+        for(let i = 0; i < options.length; i++){
+            const yTextBox = yBox + (i * 48);
 
-        ctx.font = `${textSize[i]}px monospace`;
-        if(selected === i){
-            ctx.fillText(">", PIXELS * 2, yTextBox);
+            ctx.font = `${textSize[i]}px monospace`;
+            if(selected === i){
+                ctx.fillText(">", PIXELS * 2, yTextBox);
+            }
+            ctx.fillText(options[i], PIXELS * 3, yTextBox);
         }
-        ctx.fillText(options[i], PIXELS * 3, yTextBox);
     }
 }
 
@@ -140,6 +171,10 @@ function update(){
 
     hero.shownLife = approach(hero.shownLife, hero.currLife);
     monster.shownLife = approach(monster.shownLife, monster.currLife);
+
+    if(control === "round" && Date.now() - begin > TEXT_TIME){
+        nextMessage();
+    }
 }
 
 function loop(){
@@ -175,18 +210,33 @@ function aRound(hero, monster, choice){
     }
     else if(choice.type === "heal"){
         let cured = hero.heal();
-        if(cured === undefined) return {status: "invalid"};
+        if(cured === undefined){
+            if(hero.potions === 0){
+                messages.push("Suas poções de cura acabaram! Boa sorte...");
+            }
+            else{
+                messages.push(`${hero.name} já está com a vida cheia!`);
+            }
+
+            return {status: "invalid"};
+        }
         
         decisionHero = {type: "heal", healingPoints: cured};
     }
 
+    messages.push(describeAction(hero.name, decisionHero));
+
     if(!monster.isAlive()){
+        messages.push(`Vitória! ${hero.name} derrotou o ${monster.name}`);
         return {status: "victory", heroAction: decisionHero};
     }
 
     const decisionMonster = monster.decision(hero);
 
+    messages.push(describeAction(monster.name, decisionMonster));
+
     if(!hero.isAlive()){
+        messages.push(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}`)
         return {status: "defeat", heroAction: decisionHero, monsterAction: decisionMonster};
     }
 
