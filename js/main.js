@@ -120,6 +120,13 @@ function drawCreature(x ,y, creature, color){
     ctx.fillText(creature.name, x, y-40);
 }
 
+function draw(selected, options){
+    drawFloor();
+    drawCreature(160, 352, hero, "#3b6fb6");
+    drawCreature(704, 128, monster, "#8a6f5a");
+    drawSelectionBox(selected, options);
+}
+
 function approach(actual, target){
     return actual + (target - actual) * 0.2;
 }
@@ -135,17 +142,22 @@ function update(){
     monster.shownLife = approach(monster.shownLife, monster.currLife);
 }
 
-function draw(selected, options){
-    drawFloor();
-    drawCreature(160, 352, hero, "#3b6fb6");
-    drawCreature(704, 128, monster, "#8a6f5a");
-    drawSelectionBox(selected, options);
-}
-
 function loop(){
     update();
     draw(selected, options);
     requestAnimationFrame(loop);
+}
+
+function describeAction(name, action){
+    if(action.type === "attack"){
+        return `${name} usou ${action.attackName} e causou ${action.damage} de dano!`;
+    }
+    else if(action.type === "defense"){
+        return `${name} se defendeu!`;
+    }
+    else if(action.type === "heal"){
+        return `${name} recuperou ${action.healingPoints} de vida!`;
+    }
 }
 
 function aRound(hero, monster, choice){
