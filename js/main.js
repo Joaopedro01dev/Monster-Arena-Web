@@ -58,8 +58,6 @@ document.addEventListener("keydown", (event) => {
             options = optionsMenu;
         }
     }
-
-    draw(selected, options);
 });
 
 function checkStatus(choice){
@@ -131,6 +129,11 @@ function draw(selected, options){
     drawSelectionBox(selected, options);
 }
 
+function loop(){
+    draw(selected, options);
+    requestAnimationFrame(loop);
+}
+
 function aRound(hero, monster, choice){
     let decisionHero = {};
 
@@ -165,7 +168,7 @@ function aRound(hero, monster, choice){
 }
 
 function main(){
-    draw(selected, options);
+    loop();
 }
 
 main();
