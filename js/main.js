@@ -10,7 +10,7 @@ let control = "actions";
 let selected = 0;
 
 const hero = new Hero("Joao", 100);
-const monster = new Monster("Golem", 60, 0.5);
+const monster = new Monster("Golem", 60, 0.3);
 
 hero.addAttack("Golpe de espada", 20);
 hero.addAttack("Cabeçada", 20);
@@ -69,7 +69,7 @@ function checkStatus(choice){
 }
 
 function drawFloor(){
-    ctx.fillStyle = "lightgreen";
+    ctx.fillStyle = "#8fc77a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
@@ -81,8 +81,7 @@ function drawSelectionBox(selected, options){
     ctx.strokeRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
 
     const yBox = 632;
-
-    ctx.fillStyle = "black";
+    ctx.fillStyle = "#1f1f2e";
     ctx.font = "24px monospace";
     for(let i = 0; i < options.length; i++){
         const yTextBox = yBox + (i * 48);
@@ -94,8 +93,41 @@ function drawSelectionBox(selected, options){
     }
 }
 
+function drawCreature(x ,y, creature, color){
+    let bodySize = 5 * PIXELS;
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, bodySize, bodySize);
+
+    ctx.lineWidth = 4;
+    ctx.fillStyle = "#3a3a4a";
+    ctx.fillRect(x, y-32, PIXELS * 5, PIXELS / 2);
+
+    const lifeRatio = creature.currLife / creature.totalLife;
+    if(lifeRatio > 0.5){
+        ctx.fillStyle = "#4cd05a";
+    }
+    else if(lifeRatio > 0.2){
+        ctx.fillStyle = "#f2c230";      
+    }
+    else{
+        ctx.fillStyle = "#e04848";
+    }
+
+    ctx.fillRect(x, y-32, lifeRatio * PIXELS * 5, PIXELS / 2);
+
+    ctx.strokeStyle = "#1f1f2e";
+    ctx.strokeRect(x, y-32, PIXELS * 5, PIXELS / 2);
+
+    ctx.fillStyle = "#1f1f2e";
+    ctx.font = "24px monospace";
+    ctx.fillText(creature.name, x, y-40);
+}
+
 function draw(selected, options){
     drawFloor();
+    drawCreature(160, 352, hero, "#3b6fb6");
+    drawCreature(704, 128, monster, "#8a6f5a");
     drawSelectionBox(selected, options);
 }
 
