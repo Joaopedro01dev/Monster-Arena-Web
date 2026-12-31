@@ -166,6 +166,9 @@ function drawSelectionBox(selected, options){
         if(selected === i){
             ctx.fillText(">", PIXELS * 2, yTextBox);
         }
+        if(options[i] === "Heal"){
+            ctx.fillText(`x${hero.potions}`, 264, yTextBox);
+        }
         ctx.fillText(options[i], PIXELS * 3, yTextBox);
     }
 }
