@@ -4,8 +4,6 @@ const ctx = canvas.getContext("2d");
 const PIXELS = 32;
 const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [32, 24, 24];
-const hero = new Hero("Joao", 100);
-const monster = new Monster("Golem", 60, 0.3);
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
 
@@ -19,10 +17,9 @@ let boxY = 816;
 let messageY = 816;
 let message = "";
 
-hero.addAttack("Golpe de espada", 20);
-hero.addAttack("Cabeçada", 20);
-hero.addAttack("Tiro de 38", 20);
-monster.addAttack("Murro", 40);
+let monsters = createMonsters();
+let monster = monsters[0];
+let hero = createHero("João", 100, [["Golpe de espada", 20], ["Cabeçada", 20], ["Tiro de 38", 20]]);
 
 document.addEventListener("keydown", (event) => {
     if(event.key === "ArrowUp" && isMenuOpen()){
@@ -64,6 +61,34 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
+
+function createHero(name, totalLife, attacks){
+    const hero = new Hero(name, totalLife);
+    
+    for(const [attackName, damage] of attacks){
+        hero.addAttack(attackName, damage);
+    }
+
+    return hero;
+}
+
+function createMonster(name, totalLife, chanceToDefend, attacks, color){
+    const monster = new Monster(name, totalLife, chanceToDefend, color);
+
+    for(const [attackName, damage] of attacks){
+        monster.addAttack(attackName, damage);
+    }
+
+    return monster;
+}
+
+function createMonsters(){
+    return [
+        createMonster("Goblin", 40, 0.1, [["Arranhão", 6], ["Mordida", 10], ["Facada", 14]], "#6b8e3d"),
+        createMonster("Orc", 60, 0.2, [["Soco", 10], ["Machadada", 15], ["Investida", 20]], "#4f7a5b"),
+        createMonster("Golem", 100, 0.3, [["Pedrada", 15], ["Murro", 22], ["Terremoto", 32]], "#8a6f5a")
+    ]
+}
 
 function isMenuOpen(){
     return (control === "actions" || control === "attacks");
@@ -171,7 +196,7 @@ function drawMessageBox(){
 function draw(selected, options){
     drawFloor();
     drawCreature(160, 352, hero, "#3b6fb6");
-    drawCreature(704, 128, monster, "#8a6f5a");
+    drawCreature(704, 128, monster, monster.color);
     drawSelectionBox(selected, options);
     drawMessageBox();
 }
@@ -259,7 +284,7 @@ function aRound(hero, monster, choice){
     messages.push(describeAction(hero.name, decisionHero));
 
     if(!monster.isAlive()){
-        messages.push(`Vitória! ${hero.name} derrotou o ${monster.name}`);
+        messages.push(`Vitória! ${hero.name} derrotou o ${monster.name}!`);
         return {status: "victory", heroAction: decisionHero};
     }
 
@@ -268,7 +293,7 @@ function aRound(hero, monster, choice){
     messages.push(describeAction(monster.name, decisionMonster));
 
     if(!hero.isAlive()){
-        messages.push(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}`)
+        messages.push(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`)
         return {status: "defeat", heroAction: decisionHero, monsterAction: decisionMonster};
     }
 

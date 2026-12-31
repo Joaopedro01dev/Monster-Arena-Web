@@ -36,9 +36,10 @@ class Creature {
 }
 
 class Monster extends Creature {
-    constructor(name, totalLife, chanceToDefend){
+    constructor(name, totalLife, chanceToDefend, color){
         super(name, totalLife);
         this.chanceToDefend = chanceToDefend;
+        this.color = color;
     }
 
     decision(target){
