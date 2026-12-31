@@ -99,7 +99,7 @@ function drawCreature(x ,y, creature, color){
     ctx.fillStyle = "#3a3a4a";
     ctx.fillRect(x, y-32, PIXELS * 5, PIXELS / 2);
 
-    const lifeRatio = creature.currLife / creature.totalLife;
+    const lifeRatio = creature.shownLife / creature.totalLife;
     if(lifeRatio > 0.5){
         ctx.fillStyle = "#4cd05a";
     }
@@ -120,12 +120,19 @@ function drawCreature(x ,y, creature, color){
     ctx.fillText(creature.name, x, y-40);
 }
 
+function approach(actual, target){
+    return actual + (target - actual) * 0.2;
+}
+
 function update(){
     for(let i = 0; i < options.length; i++){
         const target = i == selected ? 32 : 24;
 
-        textSize[i] += (target - textSize[i]) * 0.2;
+        textSize[i] = approach(textSize[i], target);
     }
+
+    hero.shownLife = approach(hero.shownLife, hero.currLife);
+    monster.shownLife = approach(monster.shownLife, monster.currLife);
 }
 
 function draw(selected, options){

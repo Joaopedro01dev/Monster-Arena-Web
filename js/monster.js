@@ -3,6 +3,7 @@ class Creature {
         this.name = name;
         this.totalLife = totalLife;
         this.currLife = totalLife;
+        this.shownLife = totalLife;
         this.attacks = new Map();
         this.defense = false;
     }
