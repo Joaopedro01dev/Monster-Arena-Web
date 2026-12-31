@@ -6,7 +6,8 @@ const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [32, 24, 24];
 const hero = new Hero("Joao", 100);
 const monster = new Monster("Golem", 60, 0.3);
-const TEXT_TIME = 2000;
+const TEXT_TIME = 1000;
+const LETTER_TIME = 30;
 
 let options = optionsMenu;
 let actions;
@@ -14,6 +15,9 @@ let control = "actions";
 let selected = 0;
 let messages = [];
 let begin;
+let boxY = 816;
+let messageY = 816;
+let message = "";
 
 hero.addAttack("Golpe de espada", 20);
 hero.addAttack("Cabeçada", 20);
@@ -77,7 +81,9 @@ function nextMessage(){
         }
     }
 
-    begin = Date.now();
+    if(control !== "actions"){
+        begin = Date.now();
+    }
 }
 
 function checkStatus(choice){
@@ -93,30 +99,22 @@ function drawFloor(){
 
 function drawSelectionBox(selected, options){
     ctx.fillStyle = "#f8f0dc";
-    ctx.fillRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
+    ctx.fillRect(PIXELS, boxY, canvas.width - 2 * PIXELS, PIXELS * 6);
     ctx.strokeStyle = "#2f3e5c";
     ctx.lineWidth = 10;
-    ctx.strokeRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
+    ctx.strokeRect(PIXELS, boxY, canvas.width - 2 * PIXELS, PIXELS * 6);
 
-    const yBox = 632;
-    ctx.font = "24px monospace";
+    const yBox = boxY + 56;
     ctx.fillStyle = "#1f1f2e";
-    if(control === "round"){
-        ctx.fillText(messages[0], PIXELS * 3, yBox);
-    }
-    else if(control === "end"){
-        ctx.fillText("Fim de jogo", PIXELS * 3, yBox);
-    }
-    else if(control === "actions" || control === "attacks"){
-        for(let i = 0; i < options.length; i++){
-            const yTextBox = yBox + (i * 48);
 
-            ctx.font = `${textSize[i]}px monospace`;
-            if(selected === i){
-                ctx.fillText(">", PIXELS * 2, yTextBox);
-            }
-            ctx.fillText(options[i], PIXELS * 3, yTextBox);
+    for(let i = 0; i < options.length; i++){
+        const yTextBox = yBox + (i * 48);
+
+        ctx.font = `${textSize[i]}px monospace`;
+        if(selected === i){
+            ctx.fillText(">", PIXELS * 2, yTextBox);
         }
+        ctx.fillText(options[i], PIXELS * 3, yTextBox);
     }
 }
 
@@ -151,11 +149,31 @@ function drawCreature(x ,y, creature, color){
     ctx.fillText(creature.name, x, y-40);
 }
 
+function drawMessageBox(){
+    const boxHeight = 96;
+    const yText = messageY + 56;
+
+    ctx.fillStyle = "#f8f0dc";
+    ctx.font = "24px monospace";
+    ctx.fillRect(PIXELS, messageY, canvas.width - 2 * PIXELS, boxHeight);
+    ctx.strokeStyle = "#2f3e5c";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(PIXELS, messageY, canvas.width - 2 * PIXELS, boxHeight);
+
+    ctx.fillStyle = "#1f1f2e";
+
+    let letters = Math.floor((Date.now() - begin) / LETTER_TIME);
+    let messageSliced = message.slice(0, letters);
+
+    ctx.fillText(messageSliced, PIXELS * 3, yText);
+}
+
 function draw(selected, options){
     drawFloor();
     drawCreature(160, 352, hero, "#3b6fb6");
     drawCreature(704, 128, monster, "#8a6f5a");
     drawSelectionBox(selected, options);
+    drawMessageBox();
 }
 
 function approach(actual, target){
@@ -172,8 +190,22 @@ function update(){
     hero.shownLife = approach(hero.shownLife, hero.currLife);
     monster.shownLife = approach(monster.shownLife, monster.currLife);
 
-    if(control === "round" && Date.now() - begin > TEXT_TIME){
+    const waitingTime = message.length * LETTER_TIME;
+    if(control === "round" && Date.now() - begin > TEXT_TIME + waitingTime){
         nextMessage();
+    }
+
+    const targetY = isMenuOpen() ? 576 : 816;
+    boxY = approach(boxY, targetY);
+
+    const targetMessageY = isMenuOpen() ? 816 : 672;
+    messageY = approach(messageY, targetMessageY);
+
+    if(control === "round"){
+        message = messages[0];
+    }
+    else if(control === "end"){
+        message = "Fim de jogo";
     }
 }
 
