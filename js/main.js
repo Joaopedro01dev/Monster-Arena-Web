@@ -1,9 +1,55 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+const PIXELS = 32;
+
+let selected = 0;
+const options = ["Attack", "Defense", "Heal"];
+
+document.addEventListener("keydown", (event) => {
+    if(event.key === "ArrowUp"){
+        event.preventDefault();
+        selected = (selected - 1 + options.length) % options.length;
+    }
+    if(event.key === "ArrowDown"){
+        event.preventDefault();
+        selected = (selected + 1) % options.length;
+    }
+    if(event.key === "Enter"){
+        event.preventDefault();
+    }
+
+    draw(selected, options);
+});
 
 function drawFloor(){
     ctx.fillStyle = "lightgreen";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawSelectionBox(selected, options){
+    ctx.fillStyle = "salmon";
+    ctx.fillRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
+    ctx.strokeStyle = "brown";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(PIXELS, canvas.height - 7 * PIXELS, canvas.width - 2 * PIXELS, PIXELS * 6);
+
+    const yBox = 632;
+
+    ctx.fillStyle = "black";
+    ctx.font = "24px monospace";
+    for(let i = 0; i < options.length; i++){
+        const yTextBox = yBox + (i * 48);
+
+        if(selected === i){
+            ctx.fillText(">", PIXELS * 2, yTextBox);
+        }
+        ctx.fillText(options[i], PIXELS * 3, yTextBox);
+    }
+}
+
+function draw(selected, options){
+    drawFloor();
+    drawSelectionBox(selected, options);
 }
 
 function aRound(hero, monster, choice){
@@ -40,7 +86,7 @@ function aRound(hero, monster, choice){
 }
 
 function main(){
-    drawFloor();
+    draw(selected, options);
 }
 
 main();
