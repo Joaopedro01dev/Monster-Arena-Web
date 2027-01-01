@@ -169,6 +169,13 @@ function drawSelectionBox(selected, options){
         if(options[i] === "Heal"){
             ctx.fillText(`x${hero.potions}`, 264, yTextBox);
         }
+        if(control === "attacks"){
+            const infoAttack = hero.attacks.get(options[i]);
+            const hitChance = Math.round(infoAttack.chanceAttack * 100);
+            ctx.fillText(infoAttack.damage, 480, yTextBox);
+            ctx.fillText(`${hitChance}%`, 580, yTextBox);
+        }
+
         ctx.fillText(options[i], PIXELS * 3, yTextBox);
     }
 }
