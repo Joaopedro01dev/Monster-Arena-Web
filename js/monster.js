@@ -13,15 +13,16 @@ class Creature {
     isDefending(){ return this.defense; }
     defend(){ this.defense = true; }
 
-    addAttack(name, damage){
-        this.attacks.set(name, damage);
+    addAttack(name, damage, chanceAttack = 1){
+        this.attacks.set(name, {damage: damage, chanceAttack: chanceAttack});
     }
 
     attack(attackName, target){
         if(!this.isAlive() || !this.attacks.has(attackName)) return;
 
         this.defense = false;
-        let newDamage = target.takeDamage(this.attacks.get(attackName));
+        let infoAttack = this.attacks.get(attackName);
+        let newDamage = target.takeDamage(infoAttack.damage);
 
         return newDamage;
     }

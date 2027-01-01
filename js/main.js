@@ -6,7 +6,7 @@ const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [32, 24, 24];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
-const HERO_ATTACKS = [["Golpe de espada", 20], ["Cabeçada", 20], ["Tiro de 38", 20]];
+const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
 
 let options = optionsMenu;
 let actions;
@@ -84,8 +84,8 @@ function startGame(){
 function createHero(name, totalLife, attacks){
     const hero = new Hero(name, totalLife);
     
-    for(const [attackName, damage] of attacks){
-        hero.addAttack(attackName, damage);
+    for(const [attackName, damage, chanceAttack] of attacks){
+        hero.addAttack(attackName, damage, chanceAttack);
     }
 
     return hero;
