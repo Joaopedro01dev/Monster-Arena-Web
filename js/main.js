@@ -272,6 +272,10 @@ function loop(){
 
 function describeAction(name, action){
     if(action.type === "attack"){
+        if(action.damage === 0){
+            return `Que azar! ${action.attackName} não causou dano!`;
+        }
+
         return `${name} usou ${action.attackName} e causou ${action.damage} de dano!`;
     }
     else if(action.type === "defense"){

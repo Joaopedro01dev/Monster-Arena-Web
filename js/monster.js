@@ -22,6 +22,12 @@ class Creature {
 
         this.defense = false;
         let infoAttack = this.attacks.get(attackName);
+
+        const chance = Math.random();
+        if(chance >= infoAttack.chanceAttack){
+            return 0;
+        }
+
         let newDamage = target.takeDamage(infoAttack.damage);
 
         return newDamage;
