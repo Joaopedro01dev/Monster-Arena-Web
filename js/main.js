@@ -78,7 +78,7 @@ function startGame(){
     selected = 0;
     messages = [];
     begin = Date.now();
-    messages.push(`Um ${monster.name} apareceu!`);
+    addMessage(`Um ${monster.name} apareceu!`);
 }
 
 function createHero(name, totalLife, attacks){
@@ -123,7 +123,7 @@ function nextMessage(){
         else if(!monster.isAlive() && monsters.length > 1){
             monsters.shift();
             monster = monsters[0];
-            messages.push(`Um ${monster.name} apareceu!`);
+            addMessage(`Um ${monster.name} apareceu!`);
         }
         else if(!monster.isAlive()){
             control = "end";
@@ -136,6 +136,10 @@ function nextMessage(){
     if(control !== "actions"){
         begin = Date.now();
     }
+}
+
+function addMessage(text){
+    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife});
 }
 
 function checkStatus(choice){
@@ -242,6 +246,14 @@ function approach(actual, target){
     return actual + (target - actual) * 0.2;
 }
 
+function typingTime(){
+    return message.length * LETTER_TIME;
+}
+
+function isTyping(){
+    return Date.now() - begin < typingTime();
+}
+
 function update(){
     for(let i = 0; i < options.length; i++){
         const target = i == selected ? 32 : 24;
@@ -249,11 +261,15 @@ function update(){
         textSize[i] = approach(textSize[i], target);
     }
 
-    hero.shownLife = approach(hero.shownLife, hero.currLife);
-    monster.shownLife = approach(monster.shownLife, monster.currLife);
+    const targetLifeHero = control === "round" ? messages[0].heroLife : hero.currLife;
+    const targetLifeMonster = control === "round" ? messages[0].monsterLife : monster.currLife;
 
-    const waitingTime = message.length * LETTER_TIME;
-    if(control === "round" && Date.now() - begin > TEXT_TIME + waitingTime){
+    if(!isTyping()){
+        hero.shownLife = approach(hero.shownLife, targetLifeHero);
+        monster.shownLife = approach(monster.shownLife, targetLifeMonster);
+    }
+
+    if(control === "round" && Date.now() - begin > TEXT_TIME + typingTime()){
         nextMessage();
     }
 
@@ -264,7 +280,7 @@ function update(){
     messageY = approach(messageY, targetMessageY);
 
     if(control === "round"){
-        message = messages[0];
+        message = messages[0].text;
     }
     else if(control === "end"){
         message = "Fim de jogo! Aperte Enter para jogar de novo!";
@@ -310,10 +326,10 @@ function aRound(hero, monster, choice){
         let cured = hero.heal();
         if(cured === undefined){
             if(hero.potions === 0){
-                messages.push("Suas poções de cura acabaram! Boa sorte...");
+                addMessage("Suas poções de cura acabaram! Boa sorte...");
             }
             else{
-                messages.push(`${hero.name} já está com a vida cheia!`);
+                addMessage(`${hero.name} já está com a vida cheia!`);
             }
 
             return {status: "invalid"};
@@ -322,19 +338,19 @@ function aRound(hero, monster, choice){
         decisionHero = {type: "heal", healingPoints: cured};
     }
 
-    messages.push(describeAction(hero.name, decisionHero));
+    addMessage(describeAction(hero.name, decisionHero));
 
     if(!monster.isAlive()){
-        messages.push(`Vitória! ${hero.name} derrotou o ${monster.name}!`);
+        addMessage(`Vitória! ${hero.name} derrotou o ${monster.name}!`);
         return {status: "victory", heroAction: decisionHero};
     }
 
     const decisionMonster = monster.decision(hero);
 
-    messages.push(describeAction(monster.name, decisionMonster));
+    addMessage(describeAction(monster.name, decisionMonster));
 
     if(!hero.isAlive()){
-        messages.push(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`)
+        addMessage(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`)
         return {status: "defeat", heroAction: decisionHero, monsterAction: decisionMonster};
     }
 
