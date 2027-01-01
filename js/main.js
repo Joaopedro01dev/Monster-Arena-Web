@@ -1,5 +1,6 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
 
 const PIXELS = 32;
 const optionsMenu = ["Attack", "Defense", "Heal"];
@@ -7,6 +8,9 @@ const textSize = [32, 24, 24];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
+
+const heroIdleImage = new Image();
+heroIdleImage.src = "assets/img/hero-idle.png";
 
 let options = optionsMenu;
 let actions;
@@ -187,8 +191,13 @@ function drawSelectionBox(selected, options){
 function drawCreature(x ,y, creature, color){
     let bodySize = 5 * PIXELS;
 
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, bodySize, bodySize);
+    if(creature === hero){
+        drawHero();
+    }
+    else{
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, bodySize, bodySize);
+    }
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -213,6 +222,17 @@ function drawCreature(x ,y, creature, color){
     ctx.fillStyle = "#1f1f2e";
     ctx.font = "24px monospace";
     ctx.fillText(creature.name, x, y-40);
+}
+
+function drawHero(){
+    const frame = Math.floor(Date.now() / 120) % 8;
+    const frameX = frame * 48;
+
+    ctx.drawImage(
+        heroIdleImage,
+        frameX, 0, 48, 64,
+        44, 208, 384, 512
+    );
 }
 
 function drawMessageBox(){
