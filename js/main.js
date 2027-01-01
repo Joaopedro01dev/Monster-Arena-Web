@@ -19,10 +19,10 @@ slimeIdleImage.src = "assets/img/slime-idle.png";
 ghoulIdleImage.src = "assets/img/ghoul-idle.png";
 golemIdleImage.src = "assets/img/golem-idle.png";
 
-const heroInfo = {image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512};
-const slimeInfo = {image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560};
-const ghoulInfo = {image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480};
-const golemInfo = {image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400};
+const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512};
+const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560};
+const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480};
+const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400};
 
 let options = optionsMenu;
 let actions;
@@ -231,12 +231,22 @@ function drawCreature(x, y, creature){
 function drawSprite(sprite){
     const frame = Math.floor(Date.now() / 120) % sprite.frames;
     const frameX = frame * sprite.width;
+    let xSprite = sprite.x;
+
+    ctx.save();
+    if(sprite.flip){
+        ctx.translate(sprite.x + sprite.screenWidth, 0);
+        ctx.scale(-1, 1);
+        xSprite = 0;
+    }
 
     ctx.drawImage(
         sprite.image,
         frameX, 0, sprite.width, sprite.height,
-        sprite.x, sprite.y, sprite.screenWidth, sprite.screenHeight
+        xSprite, sprite.y, sprite.screenWidth, sprite.screenHeight
     );
+
+    ctx.restore();
 }
 
 function drawMessageBox(){
