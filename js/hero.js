@@ -1,6 +1,6 @@
 class Hero extends Creature {
-    constructor(name, totalLife){
-        super(name, totalLife);
+    constructor(name, totalLife, sprite){
+        super(name, totalLife, sprite);
         this.potions = 3;
     }
 

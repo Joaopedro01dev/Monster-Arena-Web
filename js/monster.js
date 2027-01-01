@@ -1,11 +1,12 @@
 class Creature {
-    constructor(name, totalLife){
+    constructor(name, totalLife, sprite){
         this.name = name;
         this.totalLife = totalLife;
         this.currLife = totalLife;
         this.shownLife = totalLife;
         this.attacks = new Map();
         this.defense = false;
+        this.sprite = sprite;
     }
 
     getName(){ return this.name; }
@@ -43,10 +44,9 @@ class Creature {
 }
 
 class Monster extends Creature {
-    constructor(name, totalLife, chanceToDefend, color){
-        super(name, totalLife);
+    constructor(name, totalLife, chanceToDefend, sprite){
+        super(name, totalLife, sprite);
         this.chanceToDefend = chanceToDefend;
-        this.color = color;
     }
 
     decision(target){

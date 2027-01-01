@@ -10,7 +10,19 @@ const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
 
 const heroIdleImage = new Image();
+const slimeIdleImage = new Image();
+const ghoulIdleImage = new Image();
+const golemIdleImage = new Image();
+
 heroIdleImage.src = "assets/img/hero-idle.png";
+slimeIdleImage.src = "assets/img/slime-idle.png";
+ghoulIdleImage.src = "assets/img/ghoul-idle.png";
+golemIdleImage.src = "assets/img/golem-idle.png";
+
+const heroInfo = {image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512};
+const slimeInfo = {image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560};
+const ghoulInfo = {image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480};
+const golemInfo = {image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400};
 
 let options = optionsMenu;
 let actions;
@@ -75,7 +87,7 @@ document.addEventListener("keydown", (event) => {
 function startGame(){
     monsters = createMonsters();
     monster = monsters[0];
-    hero = createHero("João", 100, HERO_ATTACKS);
+    hero = createHero("João", 100, HERO_ATTACKS, heroInfo);
     
     options = optionsMenu;
     control = "round";
@@ -85,8 +97,8 @@ function startGame(){
     addMessage(`Um ${monster.name} apareceu!`);
 }
 
-function createHero(name, totalLife, attacks){
-    const hero = new Hero(name, totalLife);
+function createHero(name, totalLife, attacks, sprite){
+    const hero = new Hero(name, totalLife, sprite);
     
     for(const [attackName, damage, chanceAttack] of attacks){
         hero.addAttack(attackName, damage, chanceAttack);
@@ -95,8 +107,8 @@ function createHero(name, totalLife, attacks){
     return hero;
 }
 
-function createMonster(name, totalLife, chanceToDefend, attacks, color){
-    const monster = new Monster(name, totalLife, chanceToDefend, color);
+function createMonster(name, totalLife, chanceToDefend, attacks, sprite){
+    const monster = new Monster(name, totalLife, chanceToDefend, sprite);
 
     for(const [attackName, damage] of attacks){
         monster.addAttack(attackName, damage);
@@ -107,9 +119,9 @@ function createMonster(name, totalLife, chanceToDefend, attacks, color){
 
 function createMonsters(){
     return [
-        createMonster("Goblin", 40, 0.1, [["Arranhão", 6], ["Mordida", 10], ["Facada", 14]], "#6b8e3d"),
-        createMonster("Orc", 60, 0.2, [["Soco", 10], ["Machadada", 15], ["Investida", 20]], "#4f7a5b"),
-        createMonster("Golem", 100, 0.3, [["Pedrada", 15], ["Murro", 22], ["Terremoto", 32]], "#8a6f5a")
+        createMonster("Slime", 40, 0.1, [["Gosma", 6], ["Salto", 10], ["Ácido", 14]], slimeInfo),
+        createMonster("Ghoul", 60, 0.2, [["Arranhão", 10], ["Mordida", 15], ["Osso Voador", 20]], ghoulInfo),
+        createMonster("Golem", 100, 0.3, [["Pedrada", 15], ["Murro", 22], ["Terremoto", 32]], golemInfo)
     ]
 }
 
@@ -188,16 +200,8 @@ function drawSelectionBox(selected, options){
     }
 }
 
-function drawCreature(x ,y, creature, color){
-    let bodySize = 5 * PIXELS;
-
-    if(creature === hero){
-        drawHero();
-    }
-    else{
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, bodySize, bodySize);
-    }
+function drawCreature(x, y, creature){
+    drawSprite(creature.sprite);
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -224,14 +228,14 @@ function drawCreature(x ,y, creature, color){
     ctx.fillText(creature.name, x, y-40);
 }
 
-function drawHero(){
-    const frame = Math.floor(Date.now() / 120) % 8;
-    const frameX = frame * 48;
+function drawSprite(sprite){
+    const frame = Math.floor(Date.now() / 120) % sprite.frames;
+    const frameX = frame * sprite.width;
 
     ctx.drawImage(
-        heroIdleImage,
-        frameX, 0, 48, 64,
-        44, 208, 384, 512
+        sprite.image,
+        frameX, 0, sprite.width, sprite.height,
+        sprite.x, sprite.y, sprite.screenWidth, sprite.screenHeight
     );
 }
 
@@ -256,8 +260,8 @@ function drawMessageBox(){
 
 function draw(selected, options){
     drawFloor();
-    drawCreature(160, 352, hero, "#3b6fb6");
-    drawCreature(704, 128, monster, monster.color);
+    drawCreature(160, 352, hero);
+    drawCreature(704, 128, monster);
     drawSelectionBox(selected, options);
     drawMessageBox();
 }
