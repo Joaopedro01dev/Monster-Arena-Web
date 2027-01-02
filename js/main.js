@@ -80,9 +80,19 @@ let monsters;
 let monster;
 let hero;
 let potionImages;
+let heroName = "";
 
 document.addEventListener("keydown", (event) => {
-    if(event.key.toLocaleLowerCase() === "m"){
+    if(control === "name"){
+        if(event.key.length === 1 && heroName.length < 10){
+            heroName += event.key;
+        }
+        if(event.key === "Backspace"){
+            heroName = heroName.slice(0, -1);
+        }
+    }
+
+    if(event.key.toLocaleLowerCase() === "m" && control !== "name"){
         battleSound.muted = !battleSound.muted;
     }
     if(event.key === "Escape" && control === "attacks"){
@@ -103,9 +113,12 @@ document.addEventListener("keydown", (event) => {
     if(event.key === "Enter"){
         event.preventDefault();
 
-        if(control === "end" || control === "title"){
+        if(control === "end" || control === "name"){
             battleSound.play();
             startGame();
+        }
+        else if(control === "title"){
+            control = "name";
         }
         else if(control === "actions"){
             actions = options[selected];
@@ -136,7 +149,7 @@ document.addEventListener("keydown", (event) => {
 function startGame(){
     monsters = createMonsters();
     monster = monsters[0];
-    hero = createHero("João", 100, HERO_ATTACKS, heroInfo);
+    hero = createHero(heroName.trim() || "Hero", 100, HERO_ATTACKS, heroInfo);
 
     const chosenColor = COLORS[Math.floor(Math.random() * COLORS.length)];
     potionImages = createPotions(chosenColor);
@@ -234,6 +247,39 @@ function checkStatus(choice){
     aRound(hero, monster, choice);
     begin = Date.now();
     control = "round";
+}
+
+function drawName(){
+    const cursor = Math.floor(Date.now() / 500) % 2 === 0 ? "_" : " ";
+
+    const frameHero = Math.floor(Date.now() / 120) % heroInfo.frames;
+    drawSprite(heroInfo, 0, heroIdleImage, frameHero);
+
+    const monsters = [slimeInfo, ghoulInfo, golemInfo];
+    const idx = Math.floor(Date.now() / 1000) % monsters.length;
+    const monster = monsters[idx];
+    const frameMonster = Math.floor(Date.now() / 120) % monster.frames;
+    drawSprite(monster, 0, monster.image, frameMonster);
+
+    const x = canvas.width / 2 - 340 / 2;
+    ctx.fillStyle = "#f8f0dc";
+    ctx.fillRect(x, 344, 340, 80);
+    ctx.strokeStyle = "#2f3e5c";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(x, 344, 340, 80);
+
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1f1f2e";
+    ctx.font = `64px ${FONT_TITLE}`;
+    ctx.fillText("What's your name?", canvas.width / 2, 130);
+    ctx.fillText(`${heroName}${cursor}`, canvas.width / 2, 400);
+    ctx.font = `40px ${FONT_TITLE}`;
+    if(Math.floor(Date.now() / 500) % 2 === 0){
+        ctx.fillText("Press Enter to confirm", canvas.width / 2, 700);
+    }
+    ctx.restore();
 }
 
 function drawFloor(){
@@ -449,6 +495,9 @@ function draw(selected, options){
     if(control === "title"){
         drawTitle();
     }
+    else if(control === "name"){
+        drawName();
+    }
     else{
         drawCreature(160, 352, hero);
         drawCreature(704, 128, monster);
@@ -456,10 +505,12 @@ function draw(selected, options){
         drawMessageBox();
     }
 
-    const instruction = battleSound.muted ? "Music on" : "Music off"; 
-    ctx.fillStyle = "#1f1f2e";
-    ctx.font = `24px ${FONT_TITLE}`;
-    ctx.fillText(`M: ${instruction}`, 24, 40);
+    if(control !== "name"){
+        const instruction = battleSound.muted ? "Music on" : "Music off"; 
+        ctx.fillStyle = "#1f1f2e";
+        ctx.font = `24px ${FONT_TITLE}`;
+        ctx.fillText(`M: ${instruction}`, 24, 40);
+    }
 }
 
 function approach(actual, target){
