@@ -31,6 +31,12 @@ const heroDeathImage = new Image();
 const slimeDeathImage = new Image();
 const ghoulDeathImage = new Image();
 
+const selectSound = new Audio("assets/sound/select.wav");
+const hitSound = new Audio("assets/sound/hit.wav");
+
+selectSound.volume = 0.4;
+hitSound.volume = 0.4;
+
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
 ghoulIdleImage.src = "assets/img/ghoul-idle.png";
@@ -72,10 +78,12 @@ document.addEventListener("keydown", (event) => {
         options = optionsMenu;
     }
     if(event.key === "ArrowUp" && isMenuOpen()){
+        playSound(selectSound);
         event.preventDefault();
         selected = (selected - 1 + options.length) % options.length;
     }
     if(event.key === "ArrowDown" && isMenuOpen()){
+        playSound(selectSound);
         event.preventDefault();
         selected = (selected + 1) % options.length;
     }
@@ -125,6 +133,11 @@ function startGame(){
     messages = [];
     begin = Date.now();
     addMessage(`Um ${monster.name} apareceu!`);
+}
+
+function playSound(sound){
+    sound.currentTime = 0;
+    sound.play();
 }
 
 function createPotions(color){
@@ -439,6 +452,10 @@ function update(){
 
     if(control === "round" && !isTyping() && messages[0].target != null){
         messages[0].target.hurtBegin = Date.now() + ATTACK_TIME / 2;
+        setTimeout(() => {
+            playSound(hitSound);
+        }, ATTACK_TIME / 2);
+
         messages[0].target = null;
     }
 
