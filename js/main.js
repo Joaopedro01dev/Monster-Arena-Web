@@ -37,6 +37,7 @@ const healSound = new Audio("assets/sound/heal.wav");
 const missSound = new Audio("assets/sound/miss.wav");
 const deathSound = new Audio("assets/sound/death.wav");
 const battleSound = new Audio("assets/sound/battle.ogg");
+const typeSound = new Audio("assets/sound/type.wav");
 
 selectSound.volume = 0.4;
 hitSound.volume = 0.4;
@@ -44,6 +45,7 @@ healSound.volume = 0.8;
 deathSound.volume = 0.25;
 missSound.volume = 0.25;
 battleSound.volume = 0.15;
+typeSound.volume = 0.2;
 
 battleSound.loop = true;
 
@@ -72,6 +74,7 @@ let control = "round";
 let selected = 0;
 let messages = [];
 let begin;
+let lastTic = 0;
 let boxY = 816;
 let messageY = 816;
 let message = "";
@@ -86,9 +89,11 @@ document.addEventListener("keydown", (event) => {
     if(control === "name"){
         if(event.key.length === 1 && heroName.length < 10){
             heroName += event.key;
+            playSound(typeSound);
         }
-        if(event.key === "Backspace"){
+        if(event.key === "Backspace" && heroName.length > 0){
             heroName = heroName.slice(0, -1);
+            playSound(typeSound);
         }
     }
 
@@ -538,6 +543,11 @@ function update(){
     if(!isTyping()){
         hero.shownLife = approach(hero.shownLife, targetLifeHero);
         monster.shownLife = approach(monster.shownLife, targetLifeMonster);
+    }
+
+    if(control === "round" && isTyping() && Date.now() - lastTic > 80){
+        playSound(typeSound);
+        lastTic = Date.now();
     }
 
     if(control === "round" && !isTyping() && messages[0].attacker != null){
