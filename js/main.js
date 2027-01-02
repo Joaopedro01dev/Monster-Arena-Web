@@ -30,6 +30,8 @@ const heroDeathImage = new Image();
 const slimeDeathImage = new Image();
 const ghoulDeathImage = new Image();
 
+const potionImages = createPotions();
+
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
 ghoulIdleImage.src = "assets/img/ghoul-idle.png";
@@ -120,6 +122,21 @@ function startGame(){
     messages = [];
     begin = Date.now();
     addMessage(`Um ${monster.name} apareceu!`);
+}
+
+function createPotions(){
+    const potions = [];
+    const potionEmpty = new Image();
+    potionEmpty.src = "assets/img/potion-empty.png";
+    potions.push(potionEmpty);
+    
+    for(let i = 0; i < 3; i++){
+        const potionImageFrame = new Image();
+        potionImageFrame.src = `assets/img/potion-red-${i+1}.png`;
+        potions.push(potionImageFrame);
+    }
+
+    return potions;
 }
 
 function createHero(name, totalLife, attacks, sprite){
@@ -240,6 +257,11 @@ function drawSelectionBox(selected, options){
         }
         if(options[i] === "Heal"){
             ctx.fillText(`x${hero.potions}`, 264, yTextBox);
+            ctx.drawImage(
+                potionImages[hero.potions],
+                0, 0, 16, 16,
+                224, yTextBox - 24, 32, 32
+            );
         }
         if(control === "attacks"){
             const infoAttack = hero.attacks.get(options[i]);
