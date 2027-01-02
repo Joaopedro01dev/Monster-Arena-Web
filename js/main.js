@@ -15,6 +15,7 @@ const HURT_FORCE = 10;
 const DEATH_TIME = 800;
 const HORIZON = 176;
 const FONT_TITLE = "VT323, monospace";
+const COLORS = ["red", "blue", "green", "purple", "yellow"];
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -29,8 +30,6 @@ const golemAttackImage = new Image();
 const heroDeathImage = new Image();
 const slimeDeathImage = new Image();
 const ghoulDeathImage = new Image();
-
-const potionImages = createPotions();
 
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
@@ -64,6 +63,7 @@ let message = "";
 let monsters;
 let monster;
 let hero;
+let potionImages;
 
 document.addEventListener("keydown", (event) => {
     if(event.key === "Escape" && control === "attacks"){
@@ -115,6 +115,9 @@ function startGame(){
     monsters = createMonsters();
     monster = monsters[0];
     hero = createHero("João", 100, HERO_ATTACKS, heroInfo);
+
+    const chosenColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+    potionImages = createPotions(chosenColor);
     
     options = optionsMenu;
     control = "round";
@@ -124,7 +127,7 @@ function startGame(){
     addMessage(`Um ${monster.name} apareceu!`);
 }
 
-function createPotions(){
+function createPotions(color){
     const potions = [];
     const potionEmpty = new Image();
     potionEmpty.src = "assets/img/potion-empty.png";
@@ -132,7 +135,7 @@ function createPotions(){
     
     for(let i = 0; i < 3; i++){
         const potionImageFrame = new Image();
-        potionImageFrame.src = `assets/img/potion-red-${i+1}.png`;
+        potionImageFrame.src = `assets/img/potion-${color}-${i+1}.png`;
         potions.push(potionImageFrame);
     }
 
@@ -256,10 +259,14 @@ function drawSelectionBox(selected, options){
             ctx.fillText(">", PIXELS * 2, yTextBox);
         }
         if(options[i] === "Heal"){
+            const frame = hero.potions === 0 ? 0 : Math.floor(Date.now() / 120) % 8;
+            const col = frame % 3;
+            const row = Math.floor(frame / 3);
+
             ctx.fillText(`x${hero.potions}`, 264, yTextBox);
             ctx.drawImage(
                 potionImages[hero.potions],
-                0, 0, 16, 16,
+                col * 16, row * 16, 16, 16,
                 224, yTextBox - 24, 32, 32
             );
         }
