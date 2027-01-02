@@ -105,7 +105,7 @@ document.addEventListener("keydown", (event) => {
     if(event.key === "Enter"){
         event.preventDefault();
 
-        if(control === "end"){
+        if(control === "end" || control === "title"){
             startGame();
         }
         else if(control === "actions"){
@@ -380,6 +380,18 @@ function drawSprite(sprite, displacement, image, frame){
     ctx.restore();
 }
 
+function drawTitle(){
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = `120px ${FONT_TITLE}`;
+    ctx.fillStyle = "#1f1f2e";
+    ctx.fillText("Monster Arena", canvas.width / 2, 340);
+    ctx.font = `40px ${FONT_TITLE}`;
+    ctx.fillText("Aperte Enter para começar", canvas.width / 2, 440);
+
+    ctx.restore();
+}
+
 function attackOffSet(creature){
     const direction = creature.sprite.flip === true ? -1 : 1;
     const progress = attackProgress(creature);
@@ -427,10 +439,16 @@ function drawMessageBox(){
 
 function draw(selected, options){
     drawScenery();
-    drawCreature(160, 352, hero);
-    drawCreature(704, 128, monster);
-    drawSelectionBox(selected, options);
-    drawMessageBox();
+
+    if(control === "title"){
+        drawTitle();
+    }
+    else{
+        drawCreature(160, 352, hero);
+        drawCreature(704, 128, monster);
+        drawSelectionBox(selected, options);
+        drawMessageBox();
+    }
 
     const instruction = battleSound.muted ? "Ligar música" : "Desligar música"; 
     ctx.fillStyle = "#1f1f2e";
@@ -592,6 +610,7 @@ function aRound(hero, monster, choice){
 
 function main(){
     startGame();
+    control = "title";
     loop();
 }
 
