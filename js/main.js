@@ -9,7 +9,7 @@ const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
 const ATTACK_DISTANCE = 80;
-const ATTACK_TIME = 400;
+const ATTACK_TIME = 500;
 const HURT_TIME = 300;
 const HURT_FORCE = 10;
 
@@ -17,7 +17,11 @@ const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
 const ghoulIdleImage = new Image();
 const golemIdleImage = new Image();
+
 const heroAttackImage = new Image();
+const slimeAttackImage = new Image();
+const ghoulAttackImage = new Image();
+const golemAttackImage = new Image();
 
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
@@ -25,11 +29,14 @@ ghoulIdleImage.src = "assets/img/ghoul-idle.png";
 golemIdleImage.src = "assets/img/golem-idle.png";
 
 heroAttackImage.src = "assets/img/hero-dash.png";
+slimeAttackImage.src = "assets/img/slime-attack.png";
+ghoulAttackImage.src = "assets/img/ghoul-attack.png";
+golemAttackImage.src = "assets/img/golem-attack.png";
 
 const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512, attackImage: heroAttackImage, attackFrames: 8};
-const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560};
-const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480};
-const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400};
+const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560, attackImage: slimeAttackImage, attackFrames: 12};
+const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480, attackImage: ghoulAttackImage, attackFrames: 10};
+const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400, attackImage: golemAttackImage, attackFrames: 12};
 
 let options = optionsMenu;
 let actions;
