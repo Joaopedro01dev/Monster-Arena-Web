@@ -13,6 +13,7 @@ const ATTACK_TIME = 500;
 const HURT_TIME = 300;
 const HURT_FORCE = 10;
 const DEATH_TIME = 800;
+const HORIZON = 176;
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -188,26 +189,35 @@ function checkStatus(choice){
 }
 
 function drawFloor(){
-    ctx.fillStyle = "#8fc77a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#bfe6f5";
+    ctx.fillRect(0, 0, canvas.width, HORIZON);
+
+    for(let i = 0; i < 13; i++){
+        ctx.fillStyle = i % 2 === 0 ? "#8fc77a" : "#86bf71";
+        ctx.fillRect(0, i * 48 + HORIZON, canvas.width, 48);
+    }
 }
 
 function drawPlatform(x, y, radiusX, radiusY){
     ctx.fillStyle = "#6fa85c";
-    ctx.beginPath();
-    ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawPixelEllipse(x, y, radiusX, radiusY);
 
     ctx.fillStyle = "#a9d98f";
-    ctx.beginPath();
-    ctx.ellipse(x, y, radiusX - 10, radiusY - 10, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawPixelEllipse(x, y,  radiusX - 8, radiusY - 8);
+}
+
+function drawPixelEllipse(x, y, radiusX, radiusY){
+    for(let dy = -radiusY; dy < radiusY; dy += 8){
+        let mid = radiusX * Math.sqrt(1 - ((dy + 4) / radiusY)**2);
+        mid = Math.round(mid / 8) * 8;
+        ctx.fillRect(x - mid, dy + y, mid * 2, 8);
+    }
 }
 
 function drawScenery(){
     drawFloor();
-    drawPlatform(240, 552, 190, 44);
-    drawPlatform(784, 264, 170, 44);
+    drawPlatform(240, 552, 190, 40);
+    drawPlatform(784, 264, 170, 40);
 }
 
 function drawSelectionBox(selected, options){
