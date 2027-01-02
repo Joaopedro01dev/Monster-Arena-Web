@@ -12,6 +12,7 @@ const ATTACK_DISTANCE = 80;
 const ATTACK_TIME = 500;
 const HURT_TIME = 300;
 const HURT_FORCE = 10;
+const DEATH_TIME = 800;
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -168,8 +169,8 @@ function nextMessage(){
     }
 }
 
-function addMessage(text, attacker = null, target = null){
-    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife, attacker: attacker, target: target});
+function addMessage(text, attacker = null, target = null, defeated = null){
+    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife, attacker: attacker, target: target, defeated: defeated});
 }
 
 function checkStatus(choice){
@@ -227,7 +228,10 @@ function drawCreature(x, y, creature){
         image = creature.sprite.attackImage;
         frame = Math.floor(progress * creature.sprite.attackFrames);
     }
+
+    ctx.globalAlpha = 1 - deathProgress(creature);
     drawSprite(creature.sprite, result, image, frame);
+    ctx.globalAlpha = 1;
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -296,6 +300,11 @@ function attackProgress(creature){
     return progress;
 }
 
+function deathProgress(creature){
+    const progress = creature.deathBegin === null ? 0 : Math.min((Date.now() - creature.deathBegin) / DEATH_TIME, 1);
+    return progress;
+}
+
 function drawMessageBox(){
     const boxHeight = 96;
     const yText = messageY + 56;
@@ -358,6 +367,11 @@ function update(){
     if(control === "round" && !isTyping() && messages[0].target != null){
         messages[0].target.hurtBegin = Date.now() + ATTACK_TIME / 2;
         messages[0].target = null;
+    }
+
+    if(control === "round" && messages[0].defeated != null){
+        messages[0].defeated.deathBegin = Date.now();
+        messages[0].defeated = null;
     }
 
     if(control === "round" && Date.now() - begin > TEXT_TIME + typingTime()){
@@ -438,7 +452,7 @@ function aRound(hero, monster, choice){
     }
 
     if(!monster.isAlive()){
-        addMessage(`Vitória! ${hero.name} derrotou o ${monster.name}!`);
+        addMessage(`Vitória! ${hero.name} derrotou o ${monster.name}!`, null, null, monster);
         return {status: "victory", heroAction: decisionHero};
     }
 
@@ -453,7 +467,7 @@ function aRound(hero, monster, choice){
     }
 
     if(!hero.isAlive()){
-        addMessage(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`)
+        addMessage(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`, null, null, hero);
         return {status: "defeat", heroAction: decisionHero, monsterAction: decisionMonster};
     }
 
