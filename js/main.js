@@ -43,7 +43,7 @@ slimeDeathImage.src = "assets/img/slime-death.png";
 ghoulDeathImage.src = "assets/img/ghoul-death.png";
 
 const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512, attackImage: heroAttackImage, attackFrames: 8, deathImage: heroDeathImage, deathFrames: 8};
-const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560, attackImage: slimeAttackImage, attackFrames: 12, deathImage: slimeDeathImage, deathFrames: 10};
+const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -64, screenWidth: 560, screenHeight: 560, attackImage: slimeAttackImage, attackFrames: 12, deathImage: slimeDeathImage, deathFrames: 10};
 const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480, attackImage: ghoulAttackImage, attackFrames: 10, deathImage: ghoulDeathImage, deathFrames: 7};
 const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400, attackImage: golemAttackImage, attackFrames: 12};
 
@@ -190,6 +190,24 @@ function checkStatus(choice){
 function drawFloor(){
     ctx.fillStyle = "#8fc77a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawPlatform(x, y, radiusX, radiusY){
+    ctx.fillStyle = "#6fa85c";
+    ctx.beginPath();
+    ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#a9d98f";
+    ctx.beginPath();
+    ctx.ellipse(x, y, radiusX - 10, radiusY - 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawScenery(){
+    drawFloor();
+    drawPlatform(240, 552, 190, 44);
+    drawPlatform(784, 264, 170, 44);
 }
 
 function drawSelectionBox(selected, options){
@@ -340,7 +358,7 @@ function drawMessageBox(){
 }
 
 function draw(selected, options){
-    drawFloor();
+    drawScenery();
     drawCreature(160, 352, hero);
     drawCreature(704, 128, monster);
     drawSelectionBox(selected, options);
