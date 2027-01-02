@@ -7,7 +7,7 @@ const optionsMenu = ["Attack", "Defense", "Heal"];
 const textSize = [40, 32, 32];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
-const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
+const HERO_ATTACKS = [["Sword Slash", 25, 0.8], ["Headbutt", 18, 1], ["Revolver Shot", 45, 0.5]];
 const ATTACK_DISTANCE = 80;
 const ATTACK_TIME = 500;
 const HURT_TIME = 300;
@@ -146,7 +146,7 @@ function startGame(){
     selected = 0;
     messages = [];
     begin = Date.now();
-    addMessage(`Um ${monster.name} apareceu!`);
+    addMessage(`A ${monster.name} appeared!`);
 }
 
 function playSound(sound){
@@ -191,9 +191,9 @@ function createMonster(name, totalLife, chanceToDefend, attacks, sprite){
 
 function createMonsters(){
     return [
-        createMonster("Slime", 40, 0.1, [["Gosma", 6], ["Salto", 10], ["Ácido", 14]], slimeInfo),
-        createMonster("Ghoul", 60, 0.2, [["Arranhão", 10], ["Mordida", 15], ["Osso Voador", 20]], ghoulInfo),
-        createMonster("Golem", 100, 0.3, [["Pedrada", 15], ["Murro", 22], ["Terremoto", 32]], golemInfo)
+        createMonster("Slime", 40, 0.1, [["Goo", 6], ["Leap", 10], ["Acid", 14]], slimeInfo),
+        createMonster("Ghoul", 60, 0.2, [["Scratch", 10], ["Bite", 15], ["Flying Bone", 20]], ghoulInfo),
+        createMonster("Golem", 100, 0.3, [["Rock Throw", 15], ["Punch", 22], ["Earthquake", 32]], golemInfo)
     ]
 }
 
@@ -211,7 +211,7 @@ function nextMessage(){
         else if(!monster.isAlive() && monsters.length > 1){
             monsters.shift();
             monster = monsters[0];
-            addMessage(`Um ${monster.name} apareceu!`);
+            addMessage(`A ${monster.name} appeared!`);
         }
         else if(!monster.isAlive()){
             control = "end";
@@ -387,7 +387,7 @@ function drawTitle(){
     ctx.fillText("Monster Arena", canvas.width / 2, 130);
     ctx.font = `40px ${FONT_TITLE}`;
     if(Math.floor(Date.now() / 500) % 2 === 0){
-        ctx.fillText("Aperte Enter para começar", canvas.width / 2, 700);
+        ctx.fillText("Press Enter to start", canvas.width / 2, 700);
     }
 
     const frameHero = Math.floor(Date.now() / 120) % heroInfo.frames;
@@ -456,7 +456,7 @@ function draw(selected, options){
         drawMessageBox();
     }
 
-    const instruction = battleSound.muted ? "Ligar música" : "Desligar música"; 
+    const instruction = battleSound.muted ? "Music on" : "Music off"; 
     ctx.fillStyle = "#1f1f2e";
     ctx.font = `24px ${FONT_TITLE}`;
     ctx.fillText(`M: ${instruction}`, 24, 40);
@@ -527,7 +527,7 @@ function update(){
         message = messages[0].text;
     }
     else if(control === "end"){
-        message = "Fim de jogo! Aperte Enter para jogar de novo!";
+        message = "Game over! Press Enter to play again!";
     }
 }
 
@@ -540,16 +540,16 @@ function loop(){
 function describeAction(name, action){
     if(action.type === "attack"){
         if(action.damage === 0){
-            return `Que azar! ${action.attackName} não causou dano!`;
+            return `Bad luck! ${action.attackName} missed!`;
         }
 
-        return `${name} usou ${action.attackName} e causou ${action.damage} de dano!`;
+        return `${name} used ${action.attackName} and dealt ${action.damage} damage!`;
     }
     else if(action.type === "defense"){
-        return `${name} se prepara para o próximo golpe!`;
+        return `${name} braces for the next hit!`;
     }
     else if(action.type === "heal"){
-        return `${name} recuperou ${action.healingPoints} de vida!`;
+        return `${name} recovered ${action.healingPoints} HP!`;
     }
 }
 
@@ -570,10 +570,10 @@ function aRound(hero, monster, choice){
         let cured = hero.heal();
         if(cured === undefined){
             if(hero.potions === 0){
-                addMessage("Suas poções de cura acabaram! Boa sorte...");
+                addMessage("You're out of potions! Good luck...");
             }
             else{
-                addMessage(`${hero.name} já está com a vida cheia!`);
+                addMessage(`${hero.name} is already at full health!`);
             }
 
             return {status: "invalid"};
@@ -592,7 +592,7 @@ function aRound(hero, monster, choice){
     }
 
     if(!monster.isAlive()){
-        addMessage(`Vitória! ${hero.name} derrotou o ${monster.name}!`, null, null, monster);
+        addMessage(`Victory! ${hero.name} defeated the ${monster.name}!`, null, null, monster);
         return {status: "victory", heroAction: decisionHero};
     }
 
@@ -607,7 +607,7 @@ function aRound(hero, monster, choice){
     }
 
     if(!hero.isAlive()){
-        addMessage(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`, null, null, hero);
+        addMessage(`Not this time... ${hero.name} was defeated by the ${monster.name}!`, null, null, hero);
         return {status: "defeat", heroAction: decisionHero, monsterAction: decisionMonster};
     }
 
