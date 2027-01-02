@@ -8,6 +8,8 @@ const textSize = [32, 24, 24];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
+const ATTACK_DISTANCE = 80;
+const ATTACK_TIME = 400;
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -154,8 +156,8 @@ function nextMessage(){
     }
 }
 
-function addMessage(text){
-    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife});
+function addMessage(text, attacker = null){
+    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife, attacker: attacker});
 }
 
 function checkStatus(choice){
@@ -201,7 +203,8 @@ function drawSelectionBox(selected, options){
 }
 
 function drawCreature(x, y, creature){
-    drawSprite(creature.sprite);
+    const displacement = attackOffSet(creature);
+    drawSprite(creature.sprite, displacement);
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -228,12 +231,13 @@ function drawCreature(x, y, creature){
     ctx.fillText(creature.name, x, y-40);
 }
 
-function drawSprite(sprite){
+function drawSprite(sprite, displacement){
     const frame = Math.floor(Date.now() / 120) % sprite.frames;
     const frameX = frame * sprite.width;
     let xSprite = sprite.x;
 
     ctx.save();
+    ctx.translate(displacement, 0)
     if(sprite.flip){
         ctx.translate(sprite.x + sprite.screenWidth, 0);
         ctx.scale(-1, 1);
@@ -247,6 +251,15 @@ function drawSprite(sprite){
     );
 
     ctx.restore();
+}
+
+function attackOffSet(creature){
+    const direction = creature.sprite.flip === true ? -1 : 1;
+    const progress = (Date.now() - creature.attackBegin) / ATTACK_TIME;
+    let displacement = progress < 1 ? Math.sin(progress * Math.PI) * ATTACK_DISTANCE : 0;
+    displacement *= direction;
+
+    return displacement;
 }
 
 function drawMessageBox(){
@@ -301,6 +314,11 @@ function update(){
     if(!isTyping()){
         hero.shownLife = approach(hero.shownLife, targetLifeHero);
         monster.shownLife = approach(monster.shownLife, targetLifeMonster);
+    }
+
+    if(control === "round" && !isTyping() && messages[0].attacker != null){
+        messages[0].attacker.attackBegin = Date.now();
+        messages[0].attacker = null;
     }
 
     if(control === "round" && Date.now() - begin > TEXT_TIME + typingTime()){
@@ -372,7 +390,12 @@ function aRound(hero, monster, choice){
         decisionHero = {type: "heal", healingPoints: cured};
     }
 
-    addMessage(describeAction(hero.name, decisionHero));
+    if(choice.type === "attack"){
+       addMessage(describeAction(hero.name, decisionHero), hero); 
+    }
+    else{
+        addMessage(describeAction(hero.name, decisionHero));
+    }
 
     if(!monster.isAlive()){
         addMessage(`Vitória! ${hero.name} derrotou o ${monster.name}!`);
@@ -381,7 +404,12 @@ function aRound(hero, monster, choice){
 
     const decisionMonster = monster.decision(hero);
 
-    addMessage(describeAction(monster.name, decisionMonster));
+    if(decisionMonster.type === "attack"){
+       addMessage(describeAction(monster.name, decisionMonster), monster); 
+    }
+    else{
+        addMessage(describeAction(monster.name, decisionMonster));
+    }
 
     if(!hero.isAlive()){
         addMessage(`Não foi dessa vez... ${hero.name} foi derrotado pelo ${monster.name}!`)

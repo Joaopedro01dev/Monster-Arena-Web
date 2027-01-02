@@ -7,6 +7,7 @@ class Creature {
         this.attacks = new Map();
         this.defense = false;
         this.sprite = sprite;
+        this.attackBegin = 0;
     }
 
     getName(){ return this.name; }
