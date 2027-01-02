@@ -82,8 +82,6 @@ let hero;
 let potionImages;
 
 document.addEventListener("keydown", (event) => {
-    battleSound.play();
-
     if(event.key.toLocaleLowerCase() === "m"){
         battleSound.muted = !battleSound.muted;
     }
@@ -106,6 +104,7 @@ document.addEventListener("keydown", (event) => {
         event.preventDefault();
 
         if(control === "end" || control === "title"){
+            battleSound.play();
             startGame();
         }
         else if(control === "actions"){
@@ -385,9 +384,16 @@ function drawTitle(){
     ctx.textAlign = "center";
     ctx.font = `120px ${FONT_TITLE}`;
     ctx.fillStyle = "#1f1f2e";
-    ctx.fillText("Monster Arena", canvas.width / 2, 340);
+    ctx.fillText("Monster Arena", canvas.width / 2, 130);
     ctx.font = `40px ${FONT_TITLE}`;
-    ctx.fillText("Aperte Enter para começar", canvas.width / 2, 440);
+    if(Math.floor(Date.now() / 500) % 2 === 0){
+        ctx.fillText("Aperte Enter para começar", canvas.width / 2, 700);
+    }
+
+    const frameHero = Math.floor(Date.now() / 120) % heroInfo.frames;
+    const frameGolem = Math.floor(Date.now() / 120) % golemInfo.frames;
+    drawSprite(heroInfo, 0, heroIdleImage, frameHero);
+    drawSprite(golemInfo, 0, golemIdleImage, frameGolem);
 
     ctx.restore();
 }
