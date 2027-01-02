@@ -24,6 +24,10 @@ const slimeAttackImage = new Image();
 const ghoulAttackImage = new Image();
 const golemAttackImage = new Image();
 
+const heroDeathImage = new Image();
+const slimeDeathImage = new Image();
+const ghoulDeathImage = new Image();
+
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
 ghoulIdleImage.src = "assets/img/ghoul-idle.png";
@@ -34,9 +38,13 @@ slimeAttackImage.src = "assets/img/slime-attack.png";
 ghoulAttackImage.src = "assets/img/ghoul-attack.png";
 golemAttackImage.src = "assets/img/golem-attack.png";
 
-const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512, attackImage: heroAttackImage, attackFrames: 8};
-const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560, attackImage: slimeAttackImage, attackFrames: 12};
-const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480, attackImage: ghoulAttackImage, attackFrames: 10};
+heroDeathImage.src = "assets/img/hero-death.png";
+slimeDeathImage.src = "assets/img/slime-death.png";
+ghoulDeathImage.src = "assets/img/ghoul-death.png";
+
+const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512, attackImage: heroAttackImage, attackFrames: 8, deathImage: heroDeathImage, deathFrames: 8};
+const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560, attackImage: slimeAttackImage, attackFrames: 12, deathImage: slimeDeathImage, deathFrames: 10};
+const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480, attackImage: ghoulAttackImage, attackFrames: 10, deathImage: ghoulDeathImage, deathFrames: 7};
 const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400, attackImage: golemAttackImage, attackFrames: 12};
 
 let options = optionsMenu;
@@ -220,6 +228,7 @@ function drawCreature(x, y, creature){
     const tremor = hurtOffSet(creature);
     const result = displacement + tremor;
     const progress = attackProgress(creature);
+    const death = deathProgress(creature);
 
     let image = creature.sprite.image;
     let frame = Math.floor(Date.now() / 120) % creature.sprite.frames;
@@ -229,7 +238,12 @@ function drawCreature(x, y, creature){
         frame = Math.floor(progress * creature.sprite.attackFrames);
     }
 
-    ctx.globalAlpha = 1 - deathProgress(creature);
+    if(creature.sprite.deathImage && creature.deathBegin){
+        image = creature.sprite.deathImage;
+        frame = Math.min(Math.floor(death * creature.sprite.deathFrames), creature.sprite.deathFrames - 1);
+    }
+
+    ctx.globalAlpha = creature.sprite.deathImage ? 1 : 1 - death;
     drawSprite(creature.sprite, result, image, frame);
     ctx.globalAlpha = 1;
 
