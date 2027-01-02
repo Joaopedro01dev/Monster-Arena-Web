@@ -245,7 +245,7 @@ function drawCreature(x, y, creature){
 
     ctx.globalAlpha = creature.sprite.deathImage ? 1 : 1 - death;
     drawSprite(creature.sprite, result, image, frame);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1 - death;
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -270,6 +270,7 @@ function drawCreature(x, y, creature){
     ctx.fillStyle = "#1f1f2e";
     ctx.font = "24px monospace";
     ctx.fillText(creature.name, x, y-40);
+    ctx.globalAlpha = 1;
 }
 
 function drawSprite(sprite, displacement, image, frame){
