@@ -33,9 +33,19 @@ const ghoulDeathImage = new Image();
 
 const selectSound = new Audio("assets/sound/select.wav");
 const hitSound = new Audio("assets/sound/hit.wav");
+const healSound = new Audio("assets/sound/heal.wav");
+const missSound = new Audio("assets/sound/miss.wav");
+const deathSound = new Audio("assets/sound/death.wav");
+const battleSound = new Audio("assets/sound/battle.ogg");
 
 selectSound.volume = 0.4;
 hitSound.volume = 0.4;
+healSound.volume = 0.8;
+deathSound.volume = 0.25;
+missSound.volume = 0.25;
+battleSound.volume = 0.15;
+
+battleSound.loop = true;
 
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
@@ -72,6 +82,11 @@ let hero;
 let potionImages;
 
 document.addEventListener("keydown", (event) => {
+    battleSound.play();
+
+    if(event.key.toLocaleLowerCase() === "m"){
+        battleSound.muted = !battleSound.muted;
+    }
     if(event.key === "Escape" && control === "attacks"){
         control = "actions";
         selected = 0;
@@ -416,6 +431,11 @@ function draw(selected, options){
     drawCreature(704, 128, monster);
     drawSelectionBox(selected, options);
     drawMessageBox();
+
+    const instruction = battleSound.muted ? "Ligar música" : "Desligar música"; 
+    ctx.fillStyle = "#1f1f2e";
+    ctx.font = `24px ${FONT_TITLE}`;
+    ctx.fillText(`M: ${instruction}`, 24, 40);
 }
 
 function approach(actual, target){
@@ -447,6 +467,10 @@ function update(){
 
     if(control === "round" && !isTyping() && messages[0].attacker != null){
         messages[0].attacker.attackBegin = Date.now();
+        if(messages[0].target === null){
+            playSound(missSound);
+        }
+
         messages[0].attacker = null;
     }
 
@@ -461,6 +485,7 @@ function update(){
 
     if(control === "round" && messages[0].defeated != null){
         messages[0].defeated.deathBegin = Date.now();
+        playSound(deathSound);
         messages[0].defeated = null;
     }
 
@@ -530,6 +555,7 @@ function aRound(hero, monster, choice){
             return {status: "invalid"};
         }
         
+        playSound(healSound);
         decisionHero = {type: "heal", healingPoints: cured};
     }
 
