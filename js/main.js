@@ -4,7 +4,7 @@ ctx.imageSmoothingEnabled = false;
 
 const PIXELS = 32;
 const optionsMenu = ["Attack", "Defense", "Heal"];
-const textSize = [32, 24, 24];
+const textSize = [40, 32, 32];
 const TEXT_TIME = 1000;
 const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
@@ -14,6 +14,7 @@ const HURT_TIME = 300;
 const HURT_FORCE = 10;
 const DEATH_TIME = 800;
 const HORIZON = 176;
+const FONT_TITLE = "VT323, monospace";
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -233,7 +234,7 @@ function drawSelectionBox(selected, options){
     for(let i = 0; i < options.length; i++){
         const yTextBox = yBox + (i * 48);
 
-        ctx.font = `${textSize[i]}px monospace`;
+        ctx.font = `${textSize[i]}px ${FONT_TITLE}`;
         if(selected === i){
             ctx.fillText(">", PIXELS * 2, yTextBox);
         }
@@ -296,7 +297,7 @@ function drawCreature(x, y, creature){
     ctx.strokeRect(x, y-32, PIXELS * 5, PIXELS / 2);
 
     ctx.fillStyle = "#1f1f2e";
-    ctx.font = "24px monospace";
+    ctx.font = `32px ${FONT_TITLE}`;
     ctx.fillText(creature.name, x, y-40);
     ctx.globalAlpha = 1;
 }
@@ -353,7 +354,7 @@ function drawMessageBox(){
     const yText = messageY + 56;
 
     ctx.fillStyle = "#f8f0dc";
-    ctx.font = "24px monospace";
+    ctx.font = `32px ${FONT_TITLE}`;
     ctx.fillRect(PIXELS, messageY, canvas.width - 2 * PIXELS, boxHeight);
     ctx.strokeStyle = "#2f3e5c";
     ctx.lineWidth = 10;
@@ -389,7 +390,7 @@ function isTyping(){
 
 function update(){
     for(let i = 0; i < options.length; i++){
-        const target = i == selected ? 32 : 24;
+        const target = i == selected ? 40 : 32;
 
         textSize[i] = approach(textSize[i], target);
     }
