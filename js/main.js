@@ -17,13 +17,16 @@ const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
 const ghoulIdleImage = new Image();
 const golemIdleImage = new Image();
+const heroAttackImage = new Image();
 
 heroIdleImage.src = "assets/img/hero-idle.png";
 slimeIdleImage.src = "assets/img/slime-idle.png";
 ghoulIdleImage.src = "assets/img/ghoul-idle.png";
 golemIdleImage.src = "assets/img/golem-idle.png";
 
-const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512};
+heroAttackImage.src = "assets/img/hero-dash.png";
+
+const heroInfo = {flip: false, image: heroIdleImage, frames: 8, width: 48, height: 64, x: 44, y: 208, screenWidth: 384, screenHeight: 512, attackImage: heroAttackImage, attackFrames: 8};
 const slimeInfo = {flip: true, image: slimeIdleImage, frames: 8, width: 80, height: 80, x: 504, y: -80, screenWidth: 560, screenHeight: 560};
 const ghoulInfo = {flip: true, image: ghoulIdleImage, frames: 10, width: 80, height: 80, x: 547, y: -24, screenWidth: 480, screenHeight: 480};
 const golemInfo = {flip: true, image: golemIdleImage, frames: 10, width: 80, height: 80, x: 592, y: 8, screenWidth: 400, screenHeight: 400};
@@ -208,7 +211,16 @@ function drawCreature(x, y, creature){
     const displacement = attackOffSet(creature);
     const tremor = hurtOffSet(creature);
     const result = displacement + tremor;
-    drawSprite(creature.sprite, result);
+    const progress = attackProgress(creature);
+
+    let image = creature.sprite.image;
+    let frame = Math.floor(Date.now() / 120) % creature.sprite.frames;
+
+    if(progress < 1 && creature.sprite.attackImage){
+        image = creature.sprite.attackImage;
+        frame = Math.floor(progress * creature.sprite.attackFrames);
+    }
+    drawSprite(creature.sprite, result, image, frame);
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -235,8 +247,7 @@ function drawCreature(x, y, creature){
     ctx.fillText(creature.name, x, y-40);
 }
 
-function drawSprite(sprite, displacement){
-    const frame = Math.floor(Date.now() / 120) % sprite.frames;
+function drawSprite(sprite, displacement, image, frame){
     const frameX = frame * sprite.width;
     let xSprite = sprite.x;
 
@@ -249,7 +260,7 @@ function drawSprite(sprite, displacement){
     }
 
     ctx.drawImage(
-        sprite.image,
+        image,
         frameX, 0, sprite.width, sprite.height,
         xSprite, sprite.y, sprite.screenWidth, sprite.screenHeight
     );
@@ -259,7 +270,7 @@ function drawSprite(sprite, displacement){
 
 function attackOffSet(creature){
     const direction = creature.sprite.flip === true ? -1 : 1;
-    const progress = (Date.now() - creature.attackBegin) / ATTACK_TIME;
+    const progress = attackProgress(creature);
     let displacement = progress < 1 ? Math.sin(progress * Math.PI) * ATTACK_DISTANCE : 0;
     displacement *= direction;
 
@@ -267,10 +278,15 @@ function attackOffSet(creature){
 }
 
 function hurtOffSet(creature){
-    const progress = (Date.now()- creature.hurtBegin) / HURT_TIME;
+    const progress = (Date.now() - creature.hurtBegin) / HURT_TIME;
     const tremor = progress < 1 && progress > 0 ? Math.sin(progress * Math.PI * 6) * HURT_FORCE : 0;
 
     return tremor;
+}
+
+function attackProgress(creature){
+    const progress = (Date.now() - creature.attackBegin) / ATTACK_TIME;
+    return progress;
 }
 
 function drawMessageBox(){
