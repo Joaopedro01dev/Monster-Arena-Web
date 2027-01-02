@@ -8,6 +8,7 @@ class Creature {
         this.defense = false;
         this.sprite = sprite;
         this.attackBegin = 0;
+        this.hurtBegin = 0;
     }
 
     getName(){ return this.name; }

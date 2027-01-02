@@ -10,6 +10,8 @@ const LETTER_TIME = 30;
 const HERO_ATTACKS = [["Golpe de espada", 25, 0.8], ["Cabeçada", 18, 1], ["Tiro de 38", 45, 0.5]];
 const ATTACK_DISTANCE = 80;
 const ATTACK_TIME = 400;
+const HURT_TIME = 300;
+const HURT_FORCE = 10;
 
 const heroIdleImage = new Image();
 const slimeIdleImage = new Image();
@@ -156,8 +158,8 @@ function nextMessage(){
     }
 }
 
-function addMessage(text, attacker = null){
-    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife, attacker: attacker});
+function addMessage(text, attacker = null, target = null){
+    messages.push({text: text, heroLife: hero.currLife, monsterLife: monster.currLife, attacker: attacker, target: target});
 }
 
 function checkStatus(choice){
@@ -204,7 +206,9 @@ function drawSelectionBox(selected, options){
 
 function drawCreature(x, y, creature){
     const displacement = attackOffSet(creature);
-    drawSprite(creature.sprite, displacement);
+    const tremor = hurtOffSet(creature);
+    const result = displacement + tremor;
+    drawSprite(creature.sprite, result);
 
     ctx.lineWidth = 4;
     ctx.fillStyle = "#3a3a4a";
@@ -260,6 +264,13 @@ function attackOffSet(creature){
     displacement *= direction;
 
     return displacement;
+}
+
+function hurtOffSet(creature){
+    const progress = (Date.now()- creature.hurtBegin) / HURT_TIME;
+    const tremor = progress < 1 && progress > 0 ? Math.sin(progress * Math.PI * 6) * HURT_FORCE : 0;
+
+    return tremor;
 }
 
 function drawMessageBox(){
@@ -319,6 +330,11 @@ function update(){
     if(control === "round" && !isTyping() && messages[0].attacker != null){
         messages[0].attacker.attackBegin = Date.now();
         messages[0].attacker = null;
+    }
+
+    if(control === "round" && !isTyping() && messages[0].target != null){
+        messages[0].target.hurtBegin = Date.now() + ATTACK_TIME / 2;
+        messages[0].target = null;
     }
 
     if(control === "round" && Date.now() - begin > TEXT_TIME + typingTime()){
@@ -391,7 +407,8 @@ function aRound(hero, monster, choice){
     }
 
     if(choice.type === "attack"){
-       addMessage(describeAction(hero.name, decisionHero), hero); 
+        const target = decisionHero.damage === 0 ? null : monster;
+        addMessage(describeAction(hero.name, decisionHero), hero, target); 
     }
     else{
         addMessage(describeAction(hero.name, decisionHero));
@@ -405,7 +422,8 @@ function aRound(hero, monster, choice){
     const decisionMonster = monster.decision(hero);
 
     if(decisionMonster.type === "attack"){
-       addMessage(describeAction(monster.name, decisionMonster), monster); 
+        const target = decisionMonster.damage === 0 ? null : hero;
+        addMessage(describeAction(monster.name, decisionMonster), monster, target); 
     }
     else{
         addMessage(describeAction(monster.name, decisionMonster));
